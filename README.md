@@ -10,8 +10,6 @@ Prédire si un moteur va tomber en panne **dans les 30 prochains cycles**, à pa
 
 Ingénieur IA / Data en formation : machine learning, deep learning, vision par ordinateur, data science et mise en production de modèles (API, Docker, CI/CD).
 
-- Expérience : stage chez Setrag (exploitation du chemin de fer Transgabonais, Gabon), sur l'analyse d'événements ferroviaires
-- Recherche : **stage de fin d'études (PFE)** en IA / Data, notamment en maintenance prédictive
 - GitHub : [github.com/penielmidiba05](https://github.com/penielmidiba05)
 - LinkedIn : (https://www.linkedin.com/in/peniel-corjezy-midiba/)
 - E-mail : (mailto:penielmid1@gmail.com)
