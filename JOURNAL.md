@@ -123,5 +123,42 @@
 - `logging` plutôt que `print` : niveaux, heure, module d'origine, redirection possible
 - Docker : image = photo figée du projet, à reconstruire après chaque modification ; dépendances copiées avant le code pour profiter du cache ; versions exactes pour recharger le modèle ; ne pas tourner en root
 
+## Semaine 4 — 27 novembre 2026 (sur le nouveau PC)
+
+**Contexte**
+- Semaine 4 faite après le passage au nouveau PC (Acer Predator : i7-12700H, RTX 3070 Ti 8 Go, 32 Go de RAM).
+- Découverte en migrant : seulement 26 tests au lieu de 34 → le travail de la semaine 4 n'avait jamais été fait. Rattrapé avant de continuer la roadmap.
+
+**Fait**
+- Nouveau PC : pilote NVIDIA, WSL2 + Ubuntu 24.04, GPU visible (8 Go), Git + gh, VS Code, Docker Desktop, projet cloné dans `~/dev`, environnement recréé depuis `requirements.lock.txt`
+- `app/schemas.py` : schémas Pydantic (CycleRecord, PredictRequest avec cycles uniques, PredictResponse, ModelInfo)
+- `app/main.py` : API complète (`/health`, `/model`, `/predict`), modèle chargé au démarrage (lifespan), version du modèle = empreinte SHA-256, erreur 400 si moins de 20 cycles
+- `tests/test_api.py` : 8 tests d'API avec un faux modèle (DummyClassifier) chargé via `MODEL_PATH`
+- `scripts/make_examples.py` : deux requêtes d'exemple (moteur sain, moteur 10 cycles avant la panne)
+- Image Docker `predictive-maintenance:1.0.0`
+- CI GitHub Actions : ruff + tests à chaque push et pull request, badge dans le README
+- README final, tag `v1.0.0`
+
+**Résultats**
+
+- Reproductibilité : modèle régénéré sur une 3e machine → mêmes chiffres (seul écart : le saut de ligne final du JSON)
+- Test final (20 moteurs) : PR-AUC 0,969, rappel 0,976, précision 0,751, seuil 0,01
+- API : moteur 8 sain → probabilité 6,7 × 10⁻⁸, pas d'alerte ; 10 cycles avant la panne → probabilité 0,99999999, alerte ; version du modèle `54adb76ab875`
+
+**Bloqué**
+- `git diff` semblait figer le terminal : c'était la visionneuse `less` (quitter avec `q`) → `git config --global core.pager "less -FRX"`
+- `failed to connect to the docker API` : Docker Desktop n'était pas lancé et l'intégration WSL pas activée → lancement + intégration Ubuntu-24.04, `which docker` doit donner `/usr/bin/docker`
+- Données à copier dans le projet sous WSL : chemin Windows = `/mnt/c/Users/...` (j'avais oublié le `c/`), ou `explorer.exe data/raw`
+- pre-commit (`end-of-file-fixer`) a annulé presque tous les commits : fichiers sans saut de ligne final → `f.write("\n")` ajouté dans `evaluate.py` et `make_examples.py`, et `pre-commit run --all-files` avant chaque `git add`
+
+**Appris**
+- 400 contre 422 : 422 = format invalide (Pydantic, automatique) ; 400 = requête valide mais inutilisable (mon code)
+- Charger le modèle une seule fois au démarrage (lifespan) ; le chemin par variable d'environnement permet de tester avec un faux modèle
+- La version du modèle dans chaque réponse permet de savoir quel modèle a produit une prédiction
+- Tester l'API sans données ni vrai modèle : la CI vérifie les règles de l'API, la qualité du modèle est vérifiée en local
+- Le seuil optimal (0,01) est la plus petite valeur testée : l'optimum est peut-être plus bas → élargir la grille de seuils (limite à mentionner)
+- Toujours vérifier ce qui est réellement sur GitHub (nombre de tests, fichiers) avant de considérer une étape comme terminée
+
 **Prochaine étape**
-- Semaine 4 : API FastAPI complète (`POST /predict`, `GET /model`), schémas Pydantic, tests de l'API, CI GitHub Actions, README final et démo → Predictive Maintenance v1.0
+- Semaine T : vérifier PyTorch avec CUDA et le GPU dans Docker, compléter le rapport technique, démo vidéo, release GitHub, candidatures PFE
+- Puis semaine 5 : projet 2 (RAG local sur GPU)
