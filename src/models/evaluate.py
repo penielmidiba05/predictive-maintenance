@@ -64,6 +64,7 @@ def main(config_path: str, model_name: str, params_path: str | None) -> None:
     Path("reports").mkdir(exist_ok=True)
     with open("reports/test_results.json", "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
     with mlflow.start_run(run_name=f"final_{model_name}"):
         mlflow.log_params({"model": model_name, **params, "threshold": threshold})
