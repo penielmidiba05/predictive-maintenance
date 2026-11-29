@@ -136,8 +136,8 @@ curl -s -X POST http://localhost:8000/predict \
 Réponse :
 
 ```json
-{"unit_id": [XX], "last_cycle": [XX], "probability": [XX], "alert": true,
- "threshold": [XX], "horizon": 30, "model_version": "[XX]"}
+{"unit_id": 8, "last_cycle": 140, "probability": 0.9999999957626435, "alert": true,
+ "threshold": 0.01, "horizon": 30, "model_version": "54adb76ab875"}
 ```
 
 Règles : au moins 20 cycles d'historique (sinon 400) ; 14 capteurs obligatoires par cycle, numéros de cycle uniques et ≥ 1 (sinon 422).
